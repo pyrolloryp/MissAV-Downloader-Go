@@ -10,7 +10,7 @@ English | [繁體中文](README.md)
 
 **MissAV Downloader Go** is an academic research tool built to study multimedia streaming, HLS (HTTP Live Streaming), and automated crawling. It explores how modern video platforms hide m3u8 resources behind dynamically obfuscated JavaScript, and how stream segments can be downloaded reliably under high concurrency.
 
-> **What's new in v2.8.1: you can add more of an actress's works while her batch is downloading, and her works list can show uncensored leaks only, with ticks kept across pages.** v2.8.0 added the Browse and Actresses tabs and an in-app video page, a task manager that can auto-continue and jump the queue, cutting out broken segments from the site, and in-app updates for future versions. Coming from an older version? See [Upgrading from an older version](#upgrading-from-an-older-version).
+> **What's new in v2.8.6: when a segment can't be fetched from the site, the download switches to another quality automatically; the task manager can retry every failed video in one click; Settings can set a default save folder; and covers the site moved to a new location no longer show up broken.** Since v2.8.1 you can add more of an actress's works while her batch is downloading, and her works list can show uncensored leaks only, with ticks kept across pages; v2.8.0 added the Browse and Actresses tabs and an in-app video page, a task manager that can auto-continue and jump the queue, cutting out broken segments from the site, and in-app updates for future versions. Coming from an older version? See [Upgrading from an older version](#upgrading-from-an-older-version).
 
 ### [⬇️ Download the latest release](../../releases/latest)
 
@@ -41,11 +41,11 @@ Portable Windows build — extract and run. Verify it against the [SHA-256 check
     * **Actresses** tab — the actress index, the actress ranking and each actress's works. Popular and works lists show release dates. A works list can be filtered to uncensored leaks only, and ticks are kept when you change pages or sorting, so you can add videos ticked on several pages at once.
     * The address bar at the top takes a search, a video code or a pasted URL; back/forward work with the mouse side buttons and Alt+← / →.
     * **Video page** — see a video's details, switch to the other variants of the same code, and see recommended videos without leaving the app; right-click a video in any list for a shortcut menu.
-    * Covers are cached locally, so lists scroll and go back faster.
+    * Covers are cached locally, so lists scroll and go back faster; covers the site has moved to a new location are found automatically.
 * **🛡️ Stream probing** — a separate networking component mimics browser TLS/HTTP2 fingerprints, for studying resource discovery under modern anti-bot measures.
 * **📋 Task manager**
     * An imported TXT becomes a **batch**, and each video's progress is stored locally, so it's still there after you close and reopen the app (by default nothing starts downloading on its own).
-    * Failed or stopped videos can be retried individually; unfinished URLs can be exported, and completed records cleared.
+    * Failed or stopped videos can be retried individually; when several batches have failures, **Retry all failed (N)** in the title bar queues all of them at once instead of going through each batch. Unfinished URLs can be exported and completed records cleared; switching batches keeps the tab you picked.
     * TXT lists in the download folder are picked up automatically at startup; re-crawling the same list merges it back into its existing batch, so videos already downloaded aren't fetched again.
     * **Pause / resume / stop**, **segment-level resume** (downloaded `.ts` segments are kept, so an interruption doesn't mean starting over), **two-level progress** with an ETA, and the list scrolls itself to the video currently downloading.
     * **Auto-start** (videos imported while idle start downloading right away) and **Auto-continue** (the next batch starts as soon as a download slot frees up, without waiting for the previous batch to finish merging) — both off by default. **Jump queue** moves a batch to the front.
@@ -54,6 +54,7 @@ Portable Windows build — extract and run. Verify it against the [SHA-256 check
     * **Seamless merging** — FFmpeg (bundled, portable) losslessly merges the segments into `.mp4` when a download completes. Segments are streamed to FFmpeg in order, so there are no gaps at the joins and the duration matches the source stream.
     * **Automatic retries** — brief connection drops are retried automatically, failed segments are fetched again at the end, and a video only fails after two straight minutes without receiving any data.
     * **Broken segments cut out** — some segments on the site are broken at the source (a few KB, undecodable). They're fetched once more, and if still broken they're cut out after merging, so the video moves straight on to the next part instead of stopping on a frame that can't be decoded.
+    * **Automatic quality switch** — when a segment keeps failing on the site (for example the CDN always answers 403), the same video is fetched in another quality, switching the whole video rather than mixing qualities. If every quality is missing the same part and only a little is missing (at most 5 segments and no more than 1% of the video), the download still completes with the gap cut out, and its row shows "N segment(s) broken on the site, Xs cut out"; anything more still fails.
     * **Full filenames** — files are named with the full title shown on the video page, shortened automatically when too long. The final filename is only written once merging succeeds, so stopping midway never leaves a broken file behind.
     * **Download while merging** — the next video starts downloading while the previous one is still being merged.
     * **Temp cleanup** — each video's temporary segments are deleted as soon as it finishes merging; unfinished segments are kept for resuming and can be cleared from Settings with one click.
@@ -93,7 +94,7 @@ None of that code ships inside the Community Edition's executable — these feat
 | **Clip preview** | Preview a short clip right inside the Popular and Collections lists (starting from any minute you choose), play a preview by hovering over a cover, and open the original page in one click. These two buttons don't appear in the Community Edition's lists; enlarging covers works in both editions. |
 | **Video file renaming** | Drag video files onto the window and they're renamed to their full titles, following the app's own naming rules. In the Community Edition, dragging only accepts `.txt` list files. |
 | **⚡ Multiple downloads at once** | The Sponsor Edition downloads up to 5 videos concurrently (3 by default); the Community Edition works through the queue **one video at a time**. **A single video downloads at exactly the same speed in both editions** — what's limited is how many run at once, not how fast each one goes. |
-| **🎞️ Video quality selection** | Choose the download quality up front: highest (default), up to 1080p, up to 720p, up to 480p, or lowest — useful when disk space or bandwidth is tight. **The Community Edition always downloads at the highest quality**: for the same video, both editions pull the same stream, the same bitrate and the same file size. Nothing is downgraded — what the Sponsor Edition adds is the ability to deliberately dial it *down*. |
+| **🎞️ Video quality selection** | Choose the download quality up front: highest (default), up to 1080p, up to 720p, up to 480p, or lowest — useful when disk space or bandwidth is tight. **The Community Edition always downloads at the highest quality**: for the same video, both editions pull the same stream, the same bitrate and the same file size. Nothing is downgraded — what the Sponsor Edition adds is the ability to deliberately dial it *down*. (When the highest quality is missing segments on the site, both editions switch to another quality automatically; see "Automatic quality switch".) |
 
 ### What the Community Edition's UI looks like
 
@@ -190,7 +191,7 @@ SHA-256 verifies integrity; **it is not a publisher signature**. Updates trust t
 * You can also drag a prepared `.txt` list onto the window to import it, or tick videos in the **Browse**, **Actresses** or **Popular** tab and click **Add to download list**.
 
 ### Step 2: Check the download settings
-* Confirm the **URL list file** and **Save folder** paths.
+* Confirm the **URL list file** and **Save folder** paths. Videos go to the `downloads` folder next to the app by default; to always save somewhere else (an external drive, say), pick it once under **Settings → Downloads and connections → Default save folder**. If that folder isn't there, `downloads` is used instead.
 * Tick the variants you want (original / Chinese subtitles / uncensored leak / VR); when crawling an actress page you can also pick a **work category** (all / solo / multi-actress).
 
 ### Step 3: Start the batch download
