@@ -16,6 +16,58 @@ English | [繁體中文](README.md)
 
 Portable Windows build — extract and run. Verify it against the [SHA-256 checksum](#file-verification) after downloading. If the ZIP disappears or files are missing after extraction, your antivirus has most likely removed them — see [Antivirus false positives](#antivirus-false-positives).
 
+### 🧪 Beta: [v3.0.0-beta.3](../../releases/tag/v3.0.0-beta.3)
+
+A beta of the next major version. The "latest release" above and in-app updates are still v2.8.6, so the beta has to be downloaded by hand; the rest of this README and its screenshots also describe v2.8.6.
+
+What the Community Edition gains over v2.8.6:
+
+* **A redesigned interface**: new layout and icons, with five accent colors to choose from.
+* **Magnet links on the video page**: when the site lists magnet links for a video, the video page shows each one, checks whether it still works on PikPak (Available / Content mismatch / Share removed / No share) and sorts them by actual size. You can copy a magnet link, hand it to the BitTorrent client on your computer, or sign in to your own PikPak account and save it there in one click. PikPak is reached through its official command-line tool, installed and signed in under Settings → PikPak.
+* **Automatic switch to a mirror when the main site can't be reached**; connections also follow the system proxy settings.
+* **Queueing when the disk is nearly full**: new videos wait until space is freed, then continue by themselves.
+* **Failure details say what to do next**; "Copy safe summary" shows you the text before copying it.
+* **Text fields have a right-click menu**: cut, copy, paste and select all, plus "Paste and search" or "Paste and analyze" in search and URL fields. There is a new Paste button next to the search box at the top, and an Analyze button on the Download tab.
+* Confirmation dialogs can be ticked "Don't show again".
+* The Home tab and the AI assistant button are now visible in the Community Edition: they are Sponsor Edition features, and pressing them shows an explanation and a demo.
+* **The connection service is now a version rewritten in Rust**, and it is used by default. This is the riskiest change in this beta, so please read the notes below first. The original Python version is included too, and you can switch back at any time.
+
+Trying it:
+
+1. Extract the beta into a **new folder**; don't extract it over v2.8.6.
+2. **Copy** (don't move) `data`, `downloads` and `temp` from the old folder into the new one. Keep the old folder, so going back to v2.8.6 is just a matter of opening it again.
+3. When the final version is released, the beta may not be offered the update in the app. Come back to this page and download it by hand.
+
+#### Risks of the Rust connection service
+
+The connection service is the background program that talks to the site (`missav-sidecar.exe`). Searching, video pages, URL analysis and downloads all depend on it.
+
+* **It has seen very little real use**: just over a week on the author's own computer, with no wide testing on other computers or networks.
+* **It has not yet met a Cloudflare challenge or a mirror switch in real use**, so it may fail to connect in those cases more often than the Python version.
+* **If the site closes a connection partway through, it may switch to a mirror sooner than the Python version does.**
+* **It is more likely to be flagged by antivirus software**: it is a brand-new executable with no digital signature. See [Antivirus false positives](#antivirus-false-positives).
+
+If searches or lists keep failing to load, you see a connection service error, or clearly more downloads fail than on v2.8.6, switch back to the Python version and try again.
+
+#### Switching back to the Python connection service
+
+1. Close the app.
+2. Open the `data` folder inside the app folder (next to `MissAVDownloaderGo.exe`; if it isn't there, open the app once first).
+3. Create a new file in Notepad containing only this line:
+
+   ```json
+   {"engine":"python"}
+   ```
+
+4. Choose Save As, set "Save as type" to "All files", name it `sidecar-engine.json` and save it in `data`. It has no effect if the name ends up as `sidecar-engine.json.txt`.
+5. Open the app again.
+
+To check that it worked, run a search in the app, then open Task Manager → Details, right-click `missav-sidecar.exe` and choose "Open file location". If the folder is `sidecar`, you are on the Python version; if it is `sidecar\rust`, you are on the Rust version.
+
+To return to the Rust version, close the app, delete `sidecar-engine.json` and open the app again. Switching does not affect your settings, download list or partly downloaded videos.
+
+If you run into a problem, open an Issue or send an email. Mention that you are on the beta, and whether the problem is still there after switching back to the Python version.
+
 <p align="center">
   <img src="screenshots/en-browse.webp" alt="Browse tab: cover gallery, tick videos to add them to the download list" width="100%">
 </p>
