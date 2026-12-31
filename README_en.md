@@ -16,7 +16,7 @@ English | [繁體中文](README.md)
 
 Portable Windows build — extract and run. Verify it against the [SHA-256 checksum](#file-verification) after downloading. If the ZIP disappears or files are missing after extraction, your antivirus has most likely removed them — see [Antivirus false positives](#antivirus-false-positives).
 
-### 🧪 Beta: [v3.0.0-beta.3](../../releases/tag/v3.0.0-beta.3)
+### 🧪 Beta: [v3.0.0-beta.4](../../releases/tag/v3.0.0-beta.4)
 
 A beta of the next major version. The "latest release" above and in-app updates are still v2.8.6, so the beta has to be downloaded by hand; the rest of this README and its screenshots also describe v2.8.6.
 
@@ -24,11 +24,13 @@ What the Community Edition gains over v2.8.6:
 
 * **A redesigned interface**: new layout and icons, with five accent colors to choose from.
 * **Magnet links on the video page**: when the site lists magnet links for a video, the video page shows each one, checks whether it still works on PikPak (Available / Content mismatch / Share removed / No share) and sorts them by actual size. You can copy a magnet link, hand it to the BitTorrent client on your computer, or sign in to your own PikPak account and save it there in one click. PikPak is reached through its official command-line tool, installed and signed in under Settings → PikPak.
+* **See a cover by resting the pointer on a video row** (new in beta.4): once it shows, press ↑ ↓ or turn the wheel one notch for the previous or next video. "Preview cover" in the right-click menu also moves from one video to the next without closing. To turn it off, use "Preview the cover when the pointer rests on a video row" under Settings → Interface.
 * **Automatic switch to a mirror when the main site can't be reached**; connections also follow the system proxy settings.
 * **Queueing when the disk is nearly full**: new videos wait until space is freed, then continue by themselves.
 * **Failure details say what to do next**; "Copy safe summary" shows you the text before copying it.
 * **Text fields have a right-click menu**: cut, copy, paste and select all, plus "Paste and search" or "Paste and analyze" in search and URL fields. There is a new Paste button next to the search box at the top, and an Analyze button on the Download tab.
 * Confirmation dialogs can be ticked "Don't show again".
+* If the app crashes or is force-closed, its background connection service now closes with it instead of staying in Task Manager (fixed in beta.4).
 * The Home tab and the AI assistant button are now visible in the Community Edition: they are Sponsor Edition features, and pressing them shows an explanation and a demo.
 * **The connection service is now a version rewritten in Rust**, and it is used by default. This is the riskiest change in this beta, so please read the notes below first. The original Python version is included too, and you can switch back at any time.
 
@@ -42,7 +44,7 @@ Trying it:
 
 The connection service is the background program that talks to the site (`missav-sidecar.exe`). Searching, video pages, URL analysis and downloads all depend on it.
 
-* **It has seen very little real use**: just over a week on the author's own computer, with no wide testing on other computers or networks.
+* **It has seen very little real use**: a little over two weeks on the author's own computer, with no wide testing on other computers or networks.
 * **It has not yet met a Cloudflare challenge or a mirror switch in real use**, so it may fail to connect in those cases more often than the Python version.
 * **If the site closes a connection partway through, it may switch to a mirror sooner than the Python version does.**
 * **It is more likely to be flagged by antivirus software**: it is a brand-new executable with no digital signature. See [Antivirus false positives](#antivirus-false-positives).
